@@ -1,4 +1,4 @@
-# Pinned chart: oci://ghcr.io/grafana-community/helm-charts/grafana (version 14.6.1, appVersion 13.3.2)
+# Pinned chart: grafana/grafana (version 10.5.15, appVersion 12.3.1)
 # Deployed into namespace: monitoring
 
 replicas: 1
@@ -18,7 +18,7 @@ deploymentStrategy:
 image:
   registry: docker.io
   repository: grafana/grafana
-  tag: "13.3.2"
+  tag: "12.3.1"
   pullPolicy: IfNotPresent
 
 admin:

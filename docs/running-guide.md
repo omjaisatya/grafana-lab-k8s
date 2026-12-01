@@ -8,7 +8,7 @@ Everything you need to start, access, test, and operate this repository in one p
 
 | Service | URL | How It Is Exposed |
 | --- | --- | --- |
-| **Grafana 13.3.2** | **<http://127.0.0.1:30300>** | Always available via `kind` `NodePort 30300` (no `port-forward` needed) |
+| **Grafana 12.3.1** | **<http://127.0.0.1:30300>** | Always available via `kind` `NodePort 30300` (no `port-forward` needed) |
 | **KubeMart MERN App** | **<http://127.0.0.1:8080>** | `kubectl port-forward` (`ClusterIP` service in `ecommerce` namespace) |
 | **Prometheus UI** | **<http://127.0.0.1:9090>** | `kubectl port-forward` (`ClusterIP` service in `monitoring` namespace) |
 
@@ -54,7 +54,7 @@ kubectl config use-context kind-grafana-lab
 ./scripts/status.sh
 kubectl get pods,svc,pvc -n ecommerce
 
-# 3. Run full automated validation (Grafana 13.3.2, 16/16 targets UP, 5 dashboards, 10 alerts, RBAC)
+# 3. Run full automated validation (Grafana 12.3.1, 16/16 targets UP, 5 dashboards, 10 alerts, RBAC)
 ./scripts/validate.sh
 
 # 4. Generate sample MERN user registrations, logins, and orders for Grafana dashboards

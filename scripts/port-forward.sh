@@ -9,7 +9,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo "=================================================="
-echo " KubeMart MERN + Grafana 13 Monitoring Stack"
+echo " KubeMart MERN + Grafana 12 Monitoring Stack"
 echo "=================================================="
 echo " Grafana UI (NodePort) : http://127.0.0.1:30300"
 echo " KubeMart Storefront   : http://127.0.0.1:8080"

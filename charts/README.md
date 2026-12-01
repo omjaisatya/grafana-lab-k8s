@@ -7,14 +7,14 @@ This project pins all Helm chart versions and application versions explicitly (n
 | Source | Type | Purpose |
 | --- | --- | --- |
 | `prometheus-community` (`https://prometheus-community.github.io/helm-charts`) | Classic Helm Repo | Provides `kube-prometheus-stack` (Prometheus Operator, Prometheus, Node Exporter, kube-state-metrics) |
-| `oci://ghcr.io/grafana-community/helm-charts/grafana` | OCI Registry | Official community Grafana chart for Grafana 13.x (`grafana/grafana` `10.5.15` was used for the pre-upgrade 12.3.1 baseline) |
+| `grafana` (`https://grafana.github.io/helm-charts`) | Classic Helm Repo | Official Grafana chart (`10.5.15`, appVersion `12.3.1`) for the v12 baseline (`oci://ghcr.io/grafana-community/helm-charts/grafana` `14.6.1` is used when upgrading to `13.3.2`) |
 
-## Pinned Chart Versions (Current Production State)
+## Pinned Chart Versions (Current Baseline)
 
 | Release Name | Chart | Chart Version | App Version | Namespace | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `prometheus` | `prometheus-community/kube-prometheus-stack` | `94.2.2` | `v0.95.2` (Prometheus `v3.16.0-distroless`) | `monitoring` | Bundled `grafana.enabled` is `false`; requires Kubernetes `>=1.25.0-0` |
-| `grafana` | `oci://ghcr.io/grafana-community/helm-charts/grafana` | `14.6.1` | `13.3.2` | `monitoring` | Upgraded from `grafana/grafana` `10.5.15` (`12.3.1`); both chart and `image.tag` pinned |
+| `grafana` | `grafana/grafana` | `10.5.15` | `12.3.1` | `monitoring` | Baseline v12 release; both chart and `image.tag` pinned |
 
 ## Why Grafana Is Managed Separately from `kube-prometheus-stack`
 

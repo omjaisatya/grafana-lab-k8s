@@ -7,7 +7,7 @@ GRAFANA_URL="http://127.0.0.1:30300"
 pass() { echo "[PASS] $*"; }
 fail() { echo "[FAIL] $*" >&2; exit 1; }
 
-echo "=== Grafana 13 & MERN Stack Validation ==="
+echo "=== Grafana 12 & MERN Stack Validation ==="
 
 # 1. Helm releases healthy
 for rel in prometheus grafana; do
@@ -26,11 +26,11 @@ unbound=$(kubectl get pvc -n "${NAMESPACE}" --no-headers | awk '$2!="Bound"{prin
 [[ -z "${unbound}" ]] || fail "Unbound PVCs: ${unbound}"
 pass "All PVCs in '${NAMESPACE}' are Bound"
 
-# 4. Grafana 13.x health check
+# 4. Grafana 12.x health check
 health_json=$(curl -sf "${GRAFANA_URL}/api/health") || fail "Grafana /api/health unreachable at ${GRAFANA_URL}"
 graf_ver=$(echo "${health_json}" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['version'])")
 graf_db=$(echo "${health_json}" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['database'])")
-[[ "${graf_ver}" == 13.* && "${graf_db}" == "ok" ]] || fail "Unexpected Grafana health: ${health_json}"
+[[ "${graf_ver}" == 12.* && "${graf_db}" == "ok" ]] || fail "Unexpected Grafana health: ${health_json}"
 pass "Grafana ${graf_ver} is running (database=${graf_db})"
 
 # 5. Grafana -> Prometheus datasource connectivity & targets UP

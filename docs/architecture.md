@@ -7,7 +7,7 @@ All production monitoring workloads run inside the `monitoring` namespace on a s
 ```mermaid
 flowchart LR
     User["Local Browser (127.0.0.1:30300)"] -->|"NodePort 30300"| GrafanaSvc["Service: grafana (NodePort)"]
-    GrafanaSvc --> GrafanaPod["Pod: grafana (13.3.2, SQLite + Unified Storage)"]
+    GrafanaSvc --> GrafanaPod["Pod: grafana (12.3.1, SQLite WAL)"]
     GrafanaPod -->|"RWO PVC"| GrafanaPVC["PVC: grafana-data (2Gi)"]
     GrafanaPod -->|"ConfigMap Mount"| DashCM["ConfigMap: grafana-dashboards"]
     GrafanaPod -->|"Secrets"| AdminSec["Secret: grafana-admin-credentials"]
@@ -27,7 +27,7 @@ flowchart LR
 | Release | Chart | Chart Version | App Version | Namespace |
 | --- | --- | --- | --- | --- |
 | `prometheus` | `prometheus-community/kube-prometheus-stack` | `94.2.2` | `v0.95.2` (Prometheus `v3.16.0-distroless`) | `monitoring` |
-| `grafana` | `oci://ghcr.io/grafana-community/helm-charts/grafana` | `14.6.1` | `13.3.2` | `monitoring` |
+| `grafana` | `grafana/grafana` | `10.5.15` | `12.3.1` | `monitoring` |
 
 ## Kubernetes Storage & Persistence
 

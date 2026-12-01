@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAMESPACE="monitoring"
 PROM_CHART_VERSION="94.2.2"
-GRAFANA_CHART_REF="oci://ghcr.io/grafana-community/helm-charts/grafana"
-GRAFANA_CHART_VERSION="14.6.1"
+GRAFANA_CHART_REF="grafana/grafana"
+GRAFANA_CHART_VERSION="10.5.15"
 
 for secret_name in grafana-admin-secret.yaml grafana-viewer-secret.yaml; do
   if [[ ! -f "${ROOT_DIR}/kubernetes/secrets/${secret_name}" ]]; then
