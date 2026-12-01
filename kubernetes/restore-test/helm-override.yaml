@@ -1,0 +1,8 @@
+# Isolated override layered on top of backups/.../helm-values.yaml so the restore-test
+# release never collides with production monitoring NodePort 30300 or ServiceMonitor scraping.
+service:
+  type: ClusterIP
+  nodePort: null
+
+serviceMonitor:
+  enabled: false

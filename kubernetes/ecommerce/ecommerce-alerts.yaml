@@ -1,0 +1,47 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ecommerce-alerts
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/part-of: mern-ecommerce
+spec:
+  groups:
+    - name: ecommerce-app.rules
+      interval: 30s
+      rules:
+        - alert: EcommerceAPIDown
+          expr: absent(up{job="ecommerce-api"} == 1) or up{job="ecommerce-api"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "E-Commerce API target is down"
+            description: "ecommerce-api has been unreachable by Prometheus for 1 minute."
+
+        - alert: EcommerceMongoDBDisconnected
+          expr: min(ecommerce_mongodb_up) == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "E-Commerce API lost MongoDB connection"
+            description: "One or more ecommerce-api Pods report ecommerce_mongodb_up == 0."
+
+        - alert: EcommerceHigh5xxRate
+          expr: (sum(rate(ecommerce_http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(ecommerce_http_requests_total[5m])), 0.001)) > 0.05
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High HTTP 5xx error rate on ecommerce-api"
+            description: "More than 5% of ecommerce-api HTTP requests returned 5xx over the last 5 minutes."
+
+        - alert: EcommerceAuthFailuresSpike
+          expr: sum(rate(ecommerce_auth_logins_total{status=~"invalid_password|not_found"}[5m])) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Elevated failed login attempts on ecommerce-api"
+            description: "Failed login rate exceeded 0.5 attempts/sec over the last 5 minutes."

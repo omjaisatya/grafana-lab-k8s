@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: grafana-restore-test
+  labels:
+    app.kubernetes.io/part-of: grafana-upgrade-restore-test
+    kubernetes.io/metadata.name: grafana-restore-test

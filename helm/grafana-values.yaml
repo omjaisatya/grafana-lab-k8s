@@ -1,0 +1,120 @@
+# Pinned chart: oci://ghcr.io/grafana-community/helm-charts/grafana (version 14.6.1, appVersion 13.3.2)
+# Deployed into namespace: monitoring
+
+replicas: 1
+
+# Harden RBAC: namespace-scoped Role only (no ClusterRole) and disable SA token automount
+# because Grafana does not call the Kubernetes API directly.
+rbac:
+  namespaced: true
+
+automountServiceAccountToken: false
+
+# Use Recreate when mounting a ReadWriteOnce PVC with SQLite so old and new Pods
+# never contend for the same volume or SQLite file lock.
+deploymentStrategy:
+  type: Recreate
+
+image:
+  registry: docker.io
+  repository: grafana/grafana
+  tag: "13.3.2"
+  pullPolicy: IfNotPresent
+
+admin:
+  existingSecret: grafana-admin-credentials
+  userKey: admin-user
+  passwordKey: admin-password
+
+persistence:
+  enabled: true
+  existingClaim: grafana-data
+
+# Rely on Pod securityContext (fsGroup: 472) instead of a root initChownData container,
+# which avoids CHOWN permission errors on 0700 subdirectories (csv/pdf/png) across restarts.
+initChownData:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 384Mi
+
+service:
+  enabled: true
+  type: NodePort
+  port: 80
+  targetPort: 3000
+  nodePort: 30300
+
+serviceMonitor:
+  enabled: true
+  path: /metrics
+  interval: 30s
+  scrapeTimeout: 10s
+
+grafana.ini:
+  paths:
+    data: /var/lib/grafana/
+    logs: /var/log/grafana
+    plugins: /var/lib/grafana/plugins
+    provisioning: /etc/grafana/provisioning
+  analytics:
+    check_for_updates: false
+  log:
+    mode: console
+  database:
+    type: sqlite3
+    path: /var/lib/grafana/grafana.db
+    wal: true
+  security:
+    disable_gravatar: true
+  auth.anonymous:
+    enabled: false
+  users:
+    allow_sign_up: false
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        access: proxy
+        isDefault: true
+        editable: false
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: k8s-monitoring
+        orgId: 1
+        folder: Kubernetes Monitoring
+        type: file
+        disableDeletion: false
+        editable: true
+        updateIntervalSeconds: 30
+        options:
+          path: /var/lib/grafana/dashboards/k8s-monitoring
+
+dashboardsConfigMaps:
+  k8s-monitoring: grafana-dashboards
+
+alerting:
+  policies.yaml:
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: grafana-default-email
+        group_by:
+          - grafana_folder
+          - alertname
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 4h

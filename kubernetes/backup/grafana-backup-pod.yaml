@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grafana-backup
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: grafana-backup
+    app.kubernetes.io/part-of: grafana-monitoring-stack
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 472
+    runAsGroup: 472
+    fsGroup: 472
+  containers:
+    - name: backup-reader
+      image: docker.io/library/busybox:1.31.1
+      imagePullPolicy: IfNotPresent
+      command: ["sh", "-c", "sleep 300"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
+      volumeMounts:
+        - name: grafana-storage
+          mountPath: /backup-source
+          readOnly: true
+  volumes:
+    - name: grafana-storage
+      persistentVolumeClaim:
+        claimName: grafana-data
+        readOnly: true

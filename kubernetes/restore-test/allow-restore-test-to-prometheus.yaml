@@ -1,0 +1,26 @@
+# Temporary additive NetworkPolicy allowing ONLY the isolated grafana-restore-test
+# Grafana Pod to query Prometheus port 9090 during Phase 3-4 restore/migration testing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-restore-test-to-prometheus
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: grafana-upgrade-restore-test
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grafana-restore-test
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: grafana
+      ports:
+        - protocol: TCP
+          port: 9090

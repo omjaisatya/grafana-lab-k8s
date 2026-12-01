@@ -1,0 +1,71 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab-monitoring-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: grafana-monitoring-stack
+spec:
+  groups:
+    - name: node-resources.rules
+      interval: 30s
+      rules:
+        - alert: NodeHighCPU
+          expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High CPU usage on node {{ $labels.instance }}"
+            description: "Node CPU utilization has exceeded 85% for 5 minutes (current: {{ printf \"%.1f\" $value }}%)."
+
+        - alert: NodeHighMemory
+          expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High memory usage on node {{ $labels.instance }}"
+            description: "Node memory utilization has exceeded 85% for 5 minutes (current: {{ printf \"%.1f\" $value }}%)."
+
+    - name: kubernetes-pods.rules
+      interval: 30s
+      rules:
+        - alert: PodFrequentRestarts
+          expr: sum by (namespace, pod) (increase(kube_pod_container_status_restarts_total[15m])) > 3
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is restarting frequently"
+            description: "Container restarts exceeded 3 in the last 15 minutes (current: {{ $value }})."
+
+        - alert: PodUnavailable
+          expr: kube_pod_status_phase{phase=~"Pending|Failed|Unknown"} == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is unavailable"
+            description: "Pod has remained in {{ $labels.phase }} phase for more than 5 minutes."
+
+    - name: monitoring-stack.rules
+      interval: 30s
+      rules:
+        - alert: PrometheusTargetUnavailable
+          expr: up == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Prometheus target {{ $labels.job }} ({{ $labels.instance }}) is down"
+            description: "Scrape target has been unreachable (up == 0) for more than 2 minutes."
+
+        - alert: GrafanaDown
+          expr: absent(up{job="grafana"} == 1) or up{job="grafana"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Grafana is unavailable"
+            description: "Prometheus cannot scrape a healthy Grafana instance (job=grafana) for more than 1 minute."

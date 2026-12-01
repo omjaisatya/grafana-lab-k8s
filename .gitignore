@@ -1,0 +1,13 @@
+# Never commit real Kubernetes Secrets or local credentials
+kubernetes/secrets/*.yaml
+!kubernetes/secrets/*.yaml.example
+kubernetes/ecommerce/secrets/*.yaml
+!kubernetes/ecommerce/secrets/*.yaml.example
+
+# Never commit database/PVC backups (contain SQLite DB and password hashes)
+backups/
+
+# Local temporary files and editor artifacts
+*.tmp
+*.bak
+.DS_Store
